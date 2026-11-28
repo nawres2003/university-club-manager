@@ -1,21 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-main-layout',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive,
-    MatSidenavModule, MatToolbarModule, MatListModule, MatIconModule, MatButtonModule,
+    MatIconModule, MatButtonModule, MatMenuModule,
   ],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
 })
 export class MainLayout {
+  auth = inject(AuthService);
+
   menu = [
     { label: 'Tableau de bord', icon: 'dashboard', link: '/dashboard' },
     { label: 'Clubs', icon: 'groups', link: '/clubs' },
@@ -24,4 +25,20 @@ export class MainLayout {
     { label: 'Recrutement', icon: 'work', link: '/recruitment' },
     { label: 'Cotisations', icon: 'payments', link: '/fees' },
   ];
+
+  private roles: Record<string, string> = {
+    admin: 'Administrateur',
+    president: 'Président',
+    rh: 'Responsable RH',
+    event_manager: 'Resp. événementiel',
+    student: 'Étudiant',
+  };
+
+  get initial(): string {
+    return (this.auth.currentUser()?.displayName?.[0] ?? '?').toUpperCase();
+  }
+
+  get roleLabel(): string {
+    return this.roles[this.auth.currentUser()?.role ?? ''] ?? '';
+  }
 }

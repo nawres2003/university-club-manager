@@ -1,35 +1,67 @@
-<mat-sidenav-container class="container">
-  <mat-sidenav mode="side" opened class="sidenav">
+<div class="shell">
+  <aside class="sidebar">
     <div class="brand">
-      <mat-icon class="brand-icon">school</mat-icon>
+      <div class="brand-logo"><mat-icon>school</mat-icon></div>
       <div class="brand-text">
-        <strong>University</strong>
+        <strong>UniClub</strong>
         <span>Club Manager</span>
       </div>
     </div>
 
-    <mat-nav-list class="menu">
+    <p class="nav-title">MENU</p>
+    <nav class="nav">
       @for (item of menu; track item.link) {
-        <a mat-list-item [routerLink]="item.link" routerLinkActive="active" class="menu-item">
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.label }}</span>
+        <a class="nav-item" [routerLink]="item.link" routerLinkActive="active">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
         </a>
       }
-    </mat-nav-list>
+    </nav>
 
-    <div class="sidenav-footer">© 2026 University Club Manager</div>
-  </mat-sidenav>
+    <div class="user-card">
+      <div class="avatar">{{ initial }}</div>
+      <div class="user-meta">
+        <strong>{{ auth.currentUser()?.displayName }}</strong>
+        <span>{{ roleLabel }}</span>
+      </div>
+      <button class="logout" (click)="auth.logout()" aria-label="Déconnexion">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </aside>
 
-  <mat-sidenav-content class="main">
-    <mat-toolbar class="topbar">
-      <span class="page-title">Gestion des clubs universitaires</span>
+  <div class="main">
+    <header class="topbar">
+      <div class="search">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Rechercher un club, un membre..." />
+      </div>
+
       <span class="spacer"></span>
-      <button mat-icon-button aria-label="Notifications"><mat-icon>notifications</mat-icon></button>
-      <button mat-icon-button aria-label="Compte"><mat-icon>account_circle</mat-icon></button>
-    </mat-toolbar>
+
+      <button class="icon-btn" aria-label="Notifications">
+        <mat-icon>notifications_none</mat-icon>
+        <span class="dot"></span>
+      </button>
+
+      <button class="profile-btn" [matMenuTriggerFor]="userMenu">
+        <div class="avatar small">{{ initial }}</div>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="menu-user">
+          <strong>{{ auth.currentUser()?.displayName }}</strong>
+          <small>{{ auth.currentUser()?.email }}</small>
+        </div>
+        <button mat-menu-item (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      </mat-menu>
+    </header>
 
     <main class="content">
       <router-outlet />
     </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </div>
+</div>
