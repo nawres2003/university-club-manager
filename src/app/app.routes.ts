@@ -43,6 +43,21 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/fees/fee-list/fee-list').then(m => m.FeeList),
       },
+      {
+  path: 'clubs',
+  loadComponent: () =>
+    import('./features/clubs/club-list/club-list').then(m => m.ClubList),
+},
+{
+  path: 'clubs/new',
+  loadComponent: () =>
+    import('./features/clubs/club-form/club-form').then(m => m.ClubForm),
+},
+{
+  path: 'clubs/:id/edit',
+  loadComponent: () =>
+    import('./features/clubs/club-form/club-form').then(m => m.ClubForm),
+},
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

@@ -6,6 +6,7 @@ import {
   signOut,
   updateProfile,
   onAuthStateChanged,
+  User,
 } from '@angular/fire/auth';
 import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
@@ -17,23 +18,18 @@ export class AuthService {
   private firestore = inject(Firestore);
   private router = inject(Router);
 
-  /** Utilisateur connecté (null si déconnecté) */
   currentUser = signal<AppUser | null>(null);
-
-  /** true tant qu'on ne sait pas si l'utilisateur est connecté */
   loading = signal(true);
-
-  /** Promesse résolue quand l'état initial est connu (utile pour le guard) */
   private ready: Promise<void>;
 
   constructor() {
     this.ready = new Promise<void>((resolve) => {
       onAuthStateChanged(this.auth, async (firebaseUser) => {
         if (firebaseUser) {
-          const snap = await getDoc(doc(this.firestore, 'users', firebaseUser.uid));
-          if (snap.exists()) {
-            this.currentUser.set(snap.data() as AppUser);
-          } else {
+          try {
+            this.currentUser.set(await this.loadOrCreateProfile(firebaseUser));
+          } catch (e) {
+            console.error('Erreur Firestore', e);
             this.currentUser.set(null);
           }
         } else {
@@ -49,24 +45,32 @@ export class AuthService {
     return this.ready;
   }
 
+  /** Lit le profil Firestore, ou le crée s'il n'existe pas */
+  private async loadOrCreateProfile(fbUser: User, name?: string): Promise<AppUser> {
+    const ref = doc(this.firestore, 'users', fbUser.uid);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      return snap.data() as AppUser;
+    }
+    const user: AppUser = {
+      uid: fbUser.uid,
+      email: fbUser.email ?? '',
+      displayName: name ?? fbUser.displayName ?? 'Utilisateur',
+      role: 'student',
+    };
+    await setDoc(ref, user);
+    return user;
+  }
+
   async register(email: string, password: string, displayName: string) {
     const cred = await createUserWithEmailAndPassword(this.auth, email, password);
     await updateProfile(cred.user, { displayName });
-
-    const user: AppUser = {
-      uid: cred.user.uid,
-      email,
-      displayName,
-      role: 'student', // rôle par défaut
-    };
-    await setDoc(doc(this.firestore, 'users', cred.user.uid), user);
-    this.currentUser.set(user);
+    this.currentUser.set(await this.loadOrCreateProfile(cred.user, displayName));
   }
 
   async login(email: string, password: string) {
     const cred = await signInWithEmailAndPassword(this.auth, email, password);
-    const snap = await getDoc(doc(this.firestore, 'users', cred.user.uid));
-    this.currentUser.set(snap.exists() ? (snap.data() as AppUser) : null);
+    this.currentUser.set(await this.loadOrCreateProfile(cred.user));
   }
 
   async logout() {

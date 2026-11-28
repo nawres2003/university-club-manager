@@ -1,7 +1,61 @@
 <div class="page-header">
-  <h1>Clubs</h1>
+  <div>
+    <h1>Clubs</h1>
+    <p>{{ clubs().length }} club(s) enregistré(s)</p>
+  </div>
+  <a class="btn-primary" routerLink="/clubs/new">
+    <mat-icon>add</mat-icon> Nouveau club
+  </a>
 </div>
 
 <div class="card">
-  <p>La liste des clubs s'affichera ici.</p>
+  <div class="toolbar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un club..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="empty">
+      <mat-icon>groups</mat-icon>
+      <p>Aucun club trouvé.</p>
+    </div>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Club</th>
+          <th>Département</th>
+          <th>Président</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (club of filtered(); track club.id) {
+          <tr>
+            <td>
+              <strong>{{ club.name }}</strong>
+              <div class="desc">{{ club.description }}</div>
+            </td>
+            <td><span class="badge info">{{ departmentName(club.departmentId) }}</span></td>
+            <td>{{ club.presidentName || '—' }}</td>
+            <td class="right">
+              <a class="icon-action" [routerLink]="['/clubs', club.id, 'edit']" title="Modifier">
+                <mat-icon>edit</mat-icon>
+              </a>
+              <button class="icon-action danger" (click)="remove(club.id)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </div>
