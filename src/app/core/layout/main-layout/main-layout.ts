@@ -24,6 +24,7 @@ export class MainLayout {
     { label: 'Événements', icon: 'event', link: '/events' },
     { label: 'Recrutement', icon: 'work', link: '/recruitment' },
     { label: 'Cotisations', icon: 'payments', link: '/fees' },
+    { label: 'Départements', icon: 'apartment', link: '/departments' },
   ];
 
   private roles: Record<string, string> = {

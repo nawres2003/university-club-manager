@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MainLayout } from './core/layout/main-layout/main-layout';
 import { authGuard } from './core/guards/auth-guard';
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -24,6 +25,21 @@ export const routes: Routes = [
           import('./features/clubs/club-list/club-list').then(m => m.ClubList),
       },
       {
+        path: 'clubs/new',
+        loadComponent: () =>
+          import('./features/clubs/club-form/club-form').then(m => m.ClubForm),
+      },
+      {
+        path: 'clubs/:id/edit',
+        loadComponent: () =>
+          import('./features/clubs/club-form/club-form').then(m => m.ClubForm),
+      },
+      {
+        path: 'departments',
+        loadComponent: () =>
+          import('./features/departments/department-list/department-list').then(m => m.DepartmentList),
+      },
+      {
         path: 'members',
         loadComponent: () =>
           import('./features/members/member-list/member-list').then(m => m.MemberList),
@@ -43,21 +59,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/fees/fee-list/fee-list').then(m => m.FeeList),
       },
-      {
-  path: 'clubs',
-  loadComponent: () =>
-    import('./features/clubs/club-list/club-list').then(m => m.ClubList),
-},
-{
-  path: 'clubs/new',
-  loadComponent: () =>
-    import('./features/clubs/club-form/club-form').then(m => m.ClubForm),
-},
-{
-  path: 'clubs/:id/edit',
-  loadComponent: () =>
-    import('./features/clubs/club-form/club-form').then(m => m.ClubForm),
-},
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

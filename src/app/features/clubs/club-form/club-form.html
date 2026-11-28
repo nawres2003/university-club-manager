@@ -1,1 +1,67 @@
-<p>club-form works!</p>
+<div class="page-header">
+  <div>
+    <h1>{{ clubId() ? 'Modifier le club' : 'Nouveau club' }}</h1>
+    <p>Renseigne les informations du club</p>
+  </div>
+  <a routerLink="/clubs" class="back"><mat-icon>arrow_back</mat-icon> Retour</a>
+</div>
+
+<div class="card form-card">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="field">
+      <label>Nom du club *</label>
+      <input type="text" formControlName="name" placeholder="Ex : Club Informatique" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="hint">Le nom est obligatoire</small>
+      }
+    </div>
+
+    <div class="field">
+      <label>Description *</label>
+      <textarea formControlName="description" rows="4"></textarea>
+      @if (form.controls.description.touched && form.controls.description.invalid) {
+        <small class="hint">La description est obligatoire</small>
+      }
+    </div>
+
+    <div class="field">
+      <label>Département *</label>
+      <select formControlName="departmentId">
+        <option value="" disabled>Choisir un département</option>
+        @for (dep of departments(); track dep.id) {
+          <option [value]="dep.id">{{ dep.name }}</option>
+        }
+      </select>
+      @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
+        <small class="hint">Choisis un département</small>
+      }
+      @if (departments().length === 0) {
+        <small class="note">
+          Aucun département. <a routerLink="/departments">Crée-en un d'abord</a>.
+        </small>
+      }
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Nom du président</label>
+        <input type="text" formControlName="presidentName" />
+      </div>
+      <div class="field">
+        <label>E-mail du club</label>
+        <input type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="hint">E-mail invalide</small>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="busy()">
+        <mat-icon>save</mat-icon>
+        {{ busy() ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a routerLink="/clubs" class="btn-ghost">Annuler</a>
+    </div>
+  </form>
+</div>

@@ -9,14 +9,14 @@ import { Department } from '../models/department';
 @Injectable({ providedIn: 'root' })
 export class DepartmentService {
   private firestore = inject(Firestore);
-  private ref = collection(this.firestore, 'departments');
 
   getAll(): Observable<Department[]> {
-    return collectionData(this.ref, { idField: 'id' }) as Observable<Department[]>;
+    const ref = collection(this.firestore, 'departments');
+    return collectionData(ref, { idField: 'id' }) as Observable<Department[]>;
   }
 
   add(dep: Department) {
-    return addDoc(this.ref, dep);
+    return addDoc(collection(this.firestore, 'departments'), dep);
   }
 
   update(id: string, dep: Partial<Department>) {

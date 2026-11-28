@@ -9,10 +9,10 @@ import { Club } from '../models/club';
 @Injectable({ providedIn: 'root' })
 export class ClubService {
   private firestore = inject(Firestore);
-  private ref = collection(this.firestore, 'clubs');
 
   getAll(): Observable<Club[]> {
-    return collectionData(this.ref, { idField: 'id' }) as Observable<Club[]>;
+    const ref = collection(this.firestore, 'clubs');
+    return collectionData(ref, { idField: 'id' }) as Observable<Club[]>;
   }
 
   getById(id: string): Observable<Club> {
@@ -20,7 +20,7 @@ export class ClubService {
   }
 
   add(club: Club) {
-    return addDoc(this.ref, { ...club, createdAt: Date.now() });
+    return addDoc(collection(this.firestore, 'clubs'), { ...club, createdAt: Date.now() });
   }
 
   update(id: string, club: Partial<Club>) {
