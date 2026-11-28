@@ -1,21 +1,31 @@
 <mat-sidenav-container class="container">
   <mat-sidenav mode="side" opened class="sidenav">
-    <div class="logo">University Club Manager</div>
-    <mat-nav-list>
+    <div class="brand">
+      <mat-icon class="brand-icon">school</mat-icon>
+      <div class="brand-text">
+        <strong>University</strong>
+        <span>Club Manager</span>
+      </div>
+    </div>
+
+    <mat-nav-list class="menu">
       @for (item of menu; track item.link) {
-        <a mat-list-item [routerLink]="item.link" routerLinkActive="active">
+        <a mat-list-item [routerLink]="item.link" routerLinkActive="active" class="menu-item">
           <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
           <span matListItemTitle>{{ item.label }}</span>
         </a>
       }
     </mat-nav-list>
+
+    <div class="sidenav-footer">© 2026 University Club Manager</div>
   </mat-sidenav>
 
-  <mat-sidenav-content>
-    <mat-toolbar color="primary">
-      <span>Gestion des clubs universitaires</span>
+  <mat-sidenav-content class="main">
+    <mat-toolbar class="topbar">
+      <span class="page-title">Gestion des clubs universitaires</span>
       <span class="spacer"></span>
-      <button mat-icon-button><mat-icon>account_circle</mat-icon></button>
+      <button mat-icon-button aria-label="Notifications"><mat-icon>notifications</mat-icon></button>
+      <button mat-icon-button aria-label="Compte"><mat-icon>account_circle</mat-icon></button>
     </mat-toolbar>
 
     <main class="content">
