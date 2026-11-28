@@ -1,1 +1,84 @@
-<p>member-list works!</p>
+<div class="page-header">
+  <div>
+    <h1>Membres</h1>
+    <p>{{ members().length }} membre(s)</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" (click)="generate()" [disabled]="generating()">
+      <mat-icon>auto_awesome</mat-icon>
+      {{ generating() ? 'Génération...' : 'Générer 5 membres fictifs' }}
+    </button>
+    <a class="btn-primary" routerLink="/members/new">
+      <mat-icon>add</mat-icon> Nouveau membre
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un membre..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+    <select [value]="clubFilter()" (change)="clubFilter.set($any($event.target).value)">
+      <option value="">Tous les clubs</option>
+      @for (c of clubs(); track c.id) {
+        <option [value]="c.id">{{ c.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="empty">
+      <mat-icon>person</mat-icon>
+      <p>Aucun membre trouvé.</p>
+    </div>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Membre</th>
+          <th>Club</th>
+          <th>Rôle</th>
+          <th>Téléphone</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of filtered(); track m.id) {
+          <tr>
+            <td>
+              <div class="person">
+                @if (m.photoUrl) {
+                  <img [src]="m.photoUrl" alt="" />
+                } @else {
+                  <div class="initials">{{ m.firstName[0] }}{{ m.lastName[0] }}</div>
+                }
+                <div>
+                  <strong>{{ m.firstName }} {{ m.lastName }}</strong>
+                  <div class="desc">{{ m.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ clubName(m.clubId) }}</td>
+            <td><span class="badge info">{{ roles[m.role] }}</span></td>
+            <td>{{ m.phone || '—' }}</td>
+            <td class="right">
+              <a class="icon-action" [routerLink]="['/members', m.id, 'edit']" title="Modifier">
+                <mat-icon>edit</mat-icon>
+              </a>
+              <button class="icon-action danger" (click)="remove(m.id)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

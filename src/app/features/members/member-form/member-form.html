@@ -1,0 +1,74 @@
+<div class="page-header">
+  <div>
+    <h1>{{ memberId() ? 'Modifier le membre' : 'Nouveau membre' }}</h1>
+    <p>Renseigne les informations du membre</p>
+  </div>
+  <a routerLink="/members" class="back"><mat-icon>arrow_back</mat-icon> Retour</a>
+</div>
+
+<div class="card form-card">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="row">
+      <div class="field">
+        <label>Prénom *</label>
+        <input type="text" formControlName="firstName" />
+        @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+          <small class="hint">Obligatoire</small>
+        }
+      </div>
+      <div class="field">
+        <label>Nom *</label>
+        <input type="text" formControlName="lastName" />
+        @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+          <small class="hint">Obligatoire</small>
+        }
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>E-mail *</label>
+        <input type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="hint">E-mail invalide</small>
+        }
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="text" formControlName="phone" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Club *</label>
+        <select formControlName="clubId">
+          <option value="" disabled>Choisir un club</option>
+          @for (c of clubs(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+        @if (form.controls.clubId.touched && form.controls.clubId.invalid) {
+          <small class="hint">Choisis un club</small>
+        }
+      </div>
+      <div class="field">
+        <label>Rôle *</label>
+        <select formControlName="role">
+          <option value="member">Membre</option>
+          <option value="president">Président</option>
+          <option value="rh">Responsable RH</option>
+          <option value="event_manager">Responsable événementiel</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="busy()">
+        <mat-icon>save</mat-icon>
+        {{ busy() ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a routerLink="/members" class="btn-ghost">Annuler</a>
+    </div>
+  </form>
+</div>

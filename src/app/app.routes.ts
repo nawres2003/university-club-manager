@@ -59,6 +59,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/fees/fee-list/fee-list').then(m => m.FeeList),
       },
+      {
+        path: 'members/new',
+        loadComponent: () =>
+          import('./features/members/member-form/member-form').then(m => m.MemberForm),
+      },
+      {
+        path: 'members/:id/edit',
+        loadComponent: () =>
+          import('./features/members/member-form/member-form').then(m => m.MemberForm),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },
