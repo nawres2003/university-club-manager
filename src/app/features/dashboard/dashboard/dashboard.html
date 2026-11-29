@@ -8,30 +8,70 @@
 <div class="grid-stats">
   <div class="card stat-card">
     <div class="stat-icon" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)"><mat-icon>groups</mat-icon></div>
-    <div><div class="stat-value">12</div><div class="stat-label">Clubs</div></div>
+    <div><div class="stat-value">{{ clubs().length }}</div><div class="stat-label">Clubs</div></div>
   </div>
   <div class="card stat-card">
     <div class="stat-icon" style="background: linear-gradient(135deg,#06b6d4,#3b82f6)"><mat-icon>person</mat-icon></div>
-    <div><div class="stat-value">248</div><div class="stat-label">Membres</div></div>
+    <div><div class="stat-value">{{ members().length }}</div><div class="stat-label">Membres</div></div>
   </div>
   <div class="card stat-card">
     <div class="stat-icon" style="background: linear-gradient(135deg,#f59e0b,#ef4444)"><mat-icon>event</mat-icon></div>
-    <div><div class="stat-value">34</div><div class="stat-label">Événements</div></div>
+    <div><div class="stat-value">{{ events().length }}</div><div class="stat-label">Événements</div></div>
   </div>
   <div class="card stat-card">
     <div class="stat-icon" style="background: linear-gradient(135deg,#10b981,#059669)"><mat-icon>how_to_reg</mat-icon></div>
-    <div><div class="stat-value">516</div><div class="stat-label">Inscriptions</div></div>
+    <div><div class="stat-value">{{ registrations().length }}</div><div class="stat-label">Inscriptions</div></div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg,#ec4899,#be185d)"><mat-icon>work</mat-icon></div>
+    <div><div class="stat-value">{{ openCampaigns() }}</div><div class="stat-label">Recrutements ouverts</div></div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg,#14b8a6,#0f766e)"><mat-icon>payments</mat-icon></div>
+    <div><div class="stat-value">{{ totalCollected() }} DT</div><div class="stat-label">Cotisations perçues</div></div>
+  </div>
+</div>
+
+<div class="charts">
+  <div class="card chart-card">
+    <h3>Membres par club</h3>
+    <div class="chart-box"><canvas #membersChart></canvas></div>
+  </div>
+
+  <div class="card chart-card">
+    <h3>Cotisations</h3>
+    <div class="chart-box"><canvas #feesChart></canvas></div>
+  </div>
+
+  <div class="card chart-card wide">
+    <h3>Inscriptions par événement</h3>
+    <div class="chart-box"><canvas #eventsChart></canvas></div>
   </div>
 </div>
 
 <div class="card">
-  <h3 style="margin-top:0">Derniers événements</h3>
-  <table class="table">
-    <thead><tr><th>Événement</th><th>Club</th><th>Date</th><th>Statut</th></tr></thead>
-    <tbody>
-      <tr><td>Hackathon 2026</td><td>Club Informatique</td><td>12 déc.</td><td><span class="badge success">Ouvert</span></td></tr>
-      <tr><td>Soirée d'intégration</td><td>Club Culturel</td><td>20 déc.</td><td><span class="badge warning">Bientôt</span></td></tr>
-      <tr><td>Tournoi de foot</td><td>Club Sport</td><td>05 janv.</td><td><span class="badge info">Planifié</span></td></tr>
-    </tbody>
-  </table>
+  <h3 class="title">Prochains événements</h3>
+  @if (upcoming().length === 0) {
+    <p class="empty">Aucun événement.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr><th>Événement</th><th>Club</th><th>Date</th><th>Inscrits</th></tr>
+      </thead>
+      <tbody>
+        @for (e of upcoming(); track e.id) {
+          <tr>
+            <td><strong>{{ e.title }}</strong></td>
+            <td>{{ clubName(e.clubId) }}</td>
+            <td>{{ e.date.replace('T', ' ') }}</td>
+            <td>
+              <span class="badge info">
+                {{ registrationsFor(e.id) }}{{ e.capacity ? ' / ' + e.capacity : '' }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </div>
