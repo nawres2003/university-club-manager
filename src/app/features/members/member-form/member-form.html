@@ -8,6 +8,24 @@
 
 <div class="card form-card">
   <form [formGroup]="form" (ngSubmit)="save()">
+
+    <div class="photo-box">
+      @if (photoUrl()) {
+        <img [src]="photoUrl()" alt="Photo" class="photo" />
+      } @else {
+        <div class="photo placeholder"><mat-icon>person</mat-icon></div>
+      }
+      <div class="photo-actions">
+        <label class="btn-ghost upload">
+          <mat-icon>photo_camera</mat-icon> Choisir une photo
+          <input type="file" accept="image/*" (change)="onPhoto($event)" hidden />
+        </label>
+        @if (photoUrl()) {
+          <button type="button" class="btn-ghost" (click)="removePhoto()">Retirer</button>
+        }
+      </div>
+    </div>
+
     <div class="row">
       <div class="field">
         <label>Prénom *</label>

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,14 +18,19 @@ export class MainLayout {
   auth = inject(AuthService);
 
   menu = [
-    { label: 'Tableau de bord', icon: 'dashboard', link: '/dashboard' },
-    { label: 'Clubs', icon: 'groups', link: '/clubs' },
-    { label: 'Membres', icon: 'person', link: '/members' },
-    { label: 'Événements', icon: 'event', link: '/events' },
-    { label: 'Recrutement', icon: 'work', link: '/recruitment' },
-    { label: 'Cotisations', icon: 'payments', link: '/fees' },
-    { label: 'Départements', icon: 'apartment', link: '/departments' },
+    { label: 'Tableau de bord', icon: 'dashboard', link: '/dashboard', roles: ['admin', 'president', 'rh', 'event_manager', 'student'] },
+    { label: 'Clubs', icon: 'groups', link: '/clubs', roles: ['admin', 'president', 'rh', 'event_manager', 'student'] },
+    { label: 'Départements', icon: 'apartment', link: '/departments', roles: ['admin'] },
+    { label: 'Membres', icon: 'person', link: '/members', roles: ['admin', 'president', 'rh'] },
+    { label: 'Événements', icon: 'event', link: '/events', roles: ['admin', 'president', 'rh', 'event_manager', 'student'] },
+    { label: 'Recrutement', icon: 'work', link: '/recruitment', roles: ['admin', 'president', 'rh', 'event_manager', 'student'] },
+    { label: 'Cotisations', icon: 'payments', link: '/fees', roles: ['admin', 'president', 'rh'] },
   ];
+
+  visibleMenu = computed(() => {
+    const role = this.auth.currentUser()?.role ?? 'student';
+    return this.menu.filter((i) => i.roles.includes(role));
+  });
 
   private roles: Record<string, string> = {
     admin: 'Administrateur',

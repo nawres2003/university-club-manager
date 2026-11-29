@@ -68,4 +68,24 @@ input, textarea, select {
   &:hover { color: var(--primary); }
 }
 
-@media (max-width: 700px) { .row { flex-direction: column; } }
+@media (max-width: 700px) { .row { flex-direction: column; } } .photo-box { display: flex; align-items: center; gap: 20px; }
+
+.photo {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  object-fit: cover;
+  border: 2px solid var(--border);
+}
+
+.photo.placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  mat-icon { font-size: 44px; width: 44px; height: 44px; }
+}
+
+.photo-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.upload { cursor: pointer; gap: 8px; }

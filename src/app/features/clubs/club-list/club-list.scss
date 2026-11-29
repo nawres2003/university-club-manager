@@ -19,6 +19,10 @@
 .desc { color: var(--muted); font-size: 12px; margin-top: 2px; max-width: 360px; }
 .right { text-align: right; }
 
+.dep { margin: 0 4px 4px 0; }
+.club-cell { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+
 .icon-action {
   display: inline-grid;
   place-items: center;

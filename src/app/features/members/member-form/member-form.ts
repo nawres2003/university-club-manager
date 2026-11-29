@@ -27,12 +27,11 @@ export class MemberForm implements OnInit {
   memberId = signal<string | null>(null);
   busy = signal(false);
   error = signal('');
+  photoUrl = signal('');
 
-  // signaux synchronisés avec le formulaire
   selectedClubIds = signal<string[]>([]);
   role = signal<MemberRole>('member');
 
-  /** Clubs cochés : seuls ceux-là peuvent porter le poste de bureau */
   selectedClubs = computed(() =>
     this.clubs().filter((c) => this.selectedClubIds().includes(c.id!)),
   );
@@ -63,7 +62,42 @@ export class MemberForm implements OnInit {
       });
       this.selectedClubIds.set(m.clubIds ?? []);
       this.role.set(m.role);
+      this.photoUrl.set(m.photoUrl ?? '');
     }
+  }
+
+  // ----- Photo : redimensionnée à 200 px puis convertie en base64 -----
+  onPhoto(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.error.set('Choisis un fichier image.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 200;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d')!;
+        // recadrage carré centré
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        this.photoUrl.set(canvas.toDataURL('image/jpeg', 0.8));
+        this.error.set('');
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  removePhoto() {
+    this.photoUrl.set('');
   }
 
   isChecked(id: string | undefined) {
@@ -78,7 +112,6 @@ export class MemberForm implements OnInit {
     this.form.controls.clubIds.setValue(next);
     this.form.controls.clubIds.markAsTouched();
 
-    // si le club du poste est décoché, on réinitialise le poste
     if (!next.includes(this.form.controls.roleClubId.value)) {
       this.form.controls.roleClubId.setValue('');
     }
@@ -104,7 +137,6 @@ export class MemberForm implements OnInit {
         this.error.set('Choisis le club dans lequel il occupe ce poste de bureau.');
         return;
       }
-      // un seul président par club
       if (v.role === 'president') {
         const other = this.members().find(
           (m) => m.id !== this.memberId() && m.role === 'president' && m.roleClubId === v.roleClubId,
@@ -124,6 +156,7 @@ export class MemberForm implements OnInit {
       clubIds: v.clubIds,
       role: v.role,
       roleClubId: v.role === 'member' ? '' : v.roleClubId,
+      photoUrl: this.photoUrl(),
     };
 
     this.busy.set(true);

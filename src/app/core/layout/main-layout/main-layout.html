@@ -10,7 +10,7 @@
 
     <p class="nav-title">MENU</p>
     <nav class="nav">
-      @for (item of menu; track item.link) {
+      @for (item of visibleMenu(); track item.link) {
         <a class="nav-item" [routerLink]="item.link" routerLinkActive="active">
           <mat-icon>{{ item.icon }}</mat-icon>
           <span>{{ item.label }}</span>

@@ -50,3 +50,8 @@ input, textarea, select {
 }
 
 @media (max-width: 700px) { .row { flex-direction: column; } }
+.logo-preview { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; margin-top: 8px; }
+.checks { display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border: 1.5px solid var(--border); border-radius: 12px; background: #f8fafc; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.check input { width: 18px; height: 18px; padding: 0; }

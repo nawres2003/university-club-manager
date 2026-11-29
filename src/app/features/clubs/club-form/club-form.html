@@ -25,20 +25,22 @@
     </div>
 
     <div class="field">
-      <label>Département *</label>
-      <select formControlName="departmentId">
-        <option value="" disabled>Choisir un département</option>
+      <label>Départements * (un ou plusieurs)</label>
+      <div class="checks">
         @for (dep of departments(); track dep.id) {
-          <option [value]="dep.id">{{ dep.name }}</option>
+          <label class="check">
+            <input type="checkbox" [checked]="isChecked(dep.id)" (change)="toggleDep(dep.id)" />
+            {{ dep.name }}
+          </label>
         }
-      </select>
-      @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
-        <small class="hint">Choisis un département</small>
-      }
-      @if (departments().length === 0) {
-        <small class="note">
-          Aucun département. <a routerLink="/departments">Crée-en un d'abord</a>.
-        </small>
+        @if (departments().length === 0) {
+          <small class="note">
+            Aucun département. <a routerLink="/departments">Crée-en un d'abord</a>.
+          </small>
+        }
+      </div>
+      @if (form.controls.departmentIds.touched && form.controls.departmentIds.invalid) {
+        <small class="hint">Choisis au moins un département</small>
       }
     </div>
 
@@ -54,6 +56,14 @@
           <small class="hint">E-mail invalide</small>
         }
       </div>
+    </div>
+
+    <div class="field">
+      <label>Logo (optionnel, 200 Ko max)</label>
+      <input type="file" accept="image/*" (change)="onLogo($event)" />
+      @if (logoUrl()) {
+        <img [src]="logoUrl()" alt="logo" class="logo-preview" />
+      }
     </div>
 
     <div class="actions">

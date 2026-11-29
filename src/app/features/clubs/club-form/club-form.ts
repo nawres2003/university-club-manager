@@ -23,11 +23,13 @@ export class ClubForm implements OnInit {
   departments = toSignal(this.depService.getAll(), { initialValue: [] });
   clubId = signal<string | null>(null);
   busy = signal(false);
+  logoUrl = signal('');
+  selectedDeps = signal<string[]>([]);
 
   form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     description: ['', Validators.required],
-    departmentId: ['', Validators.required],
+    departmentIds: [[] as string[], Validators.required],
     presidentName: [''],
     email: ['', Validators.email],
   });
@@ -37,14 +39,43 @@ export class ClubForm implements OnInit {
     if (id) {
       this.clubId.set(id);
       const club = await firstValueFrom(this.clubService.getById(id));
+      const deps: string[] =
+        club.departmentIds ?? ((club as any).departmentId ? [(club as any).departmentId] : []);
       this.form.patchValue({
         name: club.name,
         description: club.description,
-        departmentId: club.departmentId,
+        departmentIds: deps,
         presidentName: club.presidentName ?? '',
         email: club.email ?? '',
       });
+      this.selectedDeps.set(deps);
+      this.logoUrl.set(club.logoUrl ?? '');
     }
+  }
+
+  isChecked(id: string | undefined) {
+    return !!id && this.selectedDeps().includes(id);
+  }
+
+  toggleDep(id: string | undefined) {
+    if (!id) return;
+    const cur = this.selectedDeps();
+    const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+    this.selectedDeps.set(next);
+    this.form.controls.departmentIds.setValue(next);
+    this.form.controls.departmentIds.markAsTouched();
+  }
+
+  onLogo(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      alert('Image trop grande (200 Ko maximum).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => this.logoUrl.set(reader.result as string);
+    reader.readAsDataURL(file);
   }
 
   async save() {
@@ -54,7 +85,10 @@ export class ClubForm implements OnInit {
     }
     this.busy.set(true);
     try {
-      const value = this.form.getRawValue();
+      const value = {
+        ...this.form.getRawValue(),
+        ...(this.logoUrl() ? { logoUrl: this.logoUrl() } : {}),
+      };
       const id = this.clubId();
       if (id) {
         await this.clubService.update(id, value);
@@ -62,6 +96,9 @@ export class ClubForm implements OnInit {
         await this.clubService.add(value);
       }
       await this.router.navigate(['/clubs']);
+    } catch (e) {
+      console.error(e);
+      alert('Erreur : ' + (e as any)?.message);
     } finally {
       this.busy.set(false);
     }

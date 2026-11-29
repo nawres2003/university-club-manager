@@ -3,9 +3,11 @@
     <h1>Clubs</h1>
     <p>{{ clubs().length }} club(s) enregistré(s)</p>
   </div>
-  <a class="btn-primary" routerLink="/clubs/new">
-    <mat-icon>add</mat-icon> Nouveau club
-  </a>
+  @if (canManage()) {
+    <a class="btn-primary" routerLink="/clubs/new">
+      <mat-icon>add</mat-icon> Nouveau club
+    </a>
+  }
 </div>
 
 <div class="card">
@@ -31,28 +33,43 @@
       <thead>
         <tr>
           <th>Club</th>
-          <th>Département</th>
+          <th>Départements</th>
           <th>Président</th>
-          <th class="right">Actions</th>
+          @if (canManage()) { <th class="right">Actions</th> }
         </tr>
       </thead>
       <tbody>
         @for (club of filtered(); track club.id) {
           <tr>
             <td>
-              <strong>{{ club.name }}</strong>
-              <div class="desc">{{ club.description }}</div>
+              <div class="club-cell">
+                @if (club.logoUrl) {
+                  <img class="logo" [src]="club.logoUrl" alt="" />
+                }
+                <div>
+                  <strong>{{ club.name }}</strong>
+                  <div class="desc">{{ club.description }}</div>
+                </div>
+              </div>
             </td>
-            <td><span class="badge info">{{ departmentName(club.departmentId) }}</span></td>
+            <td>
+              @for (n of departmentNames(club); track n) {
+                <span class="badge info dep">{{ n }}</span>
+              } @empty {
+                —
+              }
+            </td>
             <td>{{ club.presidentName || '—' }}</td>
-            <td class="right">
-              <a class="icon-action" [routerLink]="['/clubs', club.id, 'edit']" title="Modifier">
-                <mat-icon>edit</mat-icon>
-              </a>
-              <button class="icon-action danger" (click)="remove(club.id)" title="Supprimer">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </td>
+            @if (canManage()) {
+              <td class="right">
+                <a class="icon-action" [routerLink]="['/clubs', club.id, 'edit']" title="Modifier">
+                  <mat-icon>edit</mat-icon>
+                </a>
+                <button class="icon-action danger" (click)="remove(club.id)" title="Supprimer">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            }
           </tr>
         }
       </tbody>
