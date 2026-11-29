@@ -9,12 +9,13 @@ export class RandomUserService {
     const data = await res.json();
 
     return data.results.map((u: any): Member => ({
-      clubId,
+      clubIds: [clubId],
       firstName: u.name.first,
       lastName: u.name.last,
       email: u.email,
       phone: u.phone,
       role: 'member',
+      roleClubId: '',
       photoUrl: u.picture.medium,
     }));
   }

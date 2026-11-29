@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
     <h1>{{ memberId() ? 'Modifier le membre' : 'Nouveau membre' }}</h1>
-    <p>Renseigne les informations du membre</p>
+    <p>Un membre peut rejoindre plusieurs clubs, mais n'occupe qu'un seul poste de bureau</p>
   </div>
   <a routerLink="/members" class="back"><mat-icon>arrow_back</mat-icon> Retour</a>
 </div>
@@ -39,29 +39,54 @@
       </div>
     </div>
 
-    <div class="row">
-      <div class="field">
-        <label>Club *</label>
-        <select formControlName="clubId">
-          <option value="" disabled>Choisir un club</option>
-          @for (c of clubs(); track c.id) {
-            <option [value]="c.id">{{ c.name }}</option>
-          }
-        </select>
-        @if (form.controls.clubId.touched && form.controls.clubId.invalid) {
-          <small class="hint">Choisis un club</small>
+    <div class="field">
+      <label>Clubs * (un ou plusieurs)</label>
+      <div class="checks">
+        @for (c of clubs(); track c.id) {
+          <label class="check">
+            <input type="checkbox" [checked]="isChecked(c.id)" (change)="toggleClub(c.id)" />
+            {{ c.name }}
+          </label>
+        }
+        @if (clubs().length === 0) {
+          <small class="note">Aucun club. Crée d'abord un club.</small>
         }
       </div>
+      @if (form.controls.clubIds.touched && form.controls.clubIds.invalid) {
+        <small class="hint">Choisis au moins un club</small>
+      }
+    </div>
+
+    <div class="row">
       <div class="field">
-        <label>Rôle *</label>
-        <select formControlName="role">
-          <option value="member">Membre</option>
+        <label>Poste de bureau (un seul)</label>
+        <select [value]="role()" (change)="onRoleChange($any($event.target).value)">
+          <option value="member">Aucun (simple membre)</option>
           <option value="president">Président</option>
           <option value="rh">Responsable RH</option>
           <option value="event_manager">Responsable événementiel</option>
         </select>
       </div>
+
+      @if (role() !== 'member') {
+        <div class="field">
+          <label>Dans quel club ? *</label>
+          <select formControlName="roleClubId">
+            <option value="" disabled>Choisir un club</option>
+            @for (c of selectedClubs(); track c.id) {
+              <option [value]="c.id">{{ c.name }}</option>
+            }
+          </select>
+          @if (selectedClubs().length === 0) {
+            <small class="note">Coche d'abord un ou plusieurs clubs ci-dessus.</small>
+          }
+        </div>
+      }
     </div>
+
+    @if (error()) {
+      <div class="error">{{ error() }}</div>
+    }
 
     <div class="actions">
       <button type="submit" class="btn-primary" [disabled]="busy()">

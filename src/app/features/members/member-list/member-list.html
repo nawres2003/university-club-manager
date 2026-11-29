@@ -43,8 +43,8 @@
       <thead>
         <tr>
           <th>Membre</th>
-          <th>Club</th>
-          <th>Rôle</th>
+          <th>Clubs</th>
+          <th>Poste de bureau</th>
           <th>Téléphone</th>
           <th class="right">Actions</th>
         </tr>
@@ -65,8 +65,10 @@
                 </div>
               </div>
             </td>
-            <td>{{ clubName(m.clubId) }}</td>
-            <td><span class="badge info">{{ roles[m.role] }}</span></td>
+            <td>{{ clubNames(m) }}</td>
+            <td>
+              <span class="badge" [class.info]="m.role !== 'member'">{{ roleLabel(m) }}</span>
+            </td>
             <td>{{ m.phone || '—' }}</td>
             <td class="right">
               <a class="icon-action" [routerLink]="['/members', m.id, 'edit']" title="Modifier">

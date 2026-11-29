@@ -1,1 +1,128 @@
-<p>fee-list works!</p>
+<div class="page-header">
+  <div>
+    <h1>Cotisations</h1>
+    <p>{{ fees().length }} cotisation(s) enregistrée(s)</p>
+  </div>
+  @if (isManager()) {
+    <button class="btn-primary" (click)="showForm.set(!showForm())">
+      <mat-icon>{{ showForm() ? 'close' : 'add' }}</mat-icon>
+      {{ showForm() ? 'Fermer' : 'Nouvelle cotisation' }}
+    </button>
+  }
+</div>
+
+<div class="grid-stats">
+  <div class="card stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg,#10b981,#059669)"><mat-icon>check_circle</mat-icon></div>
+    <div><div class="stat-value">{{ countPaid() }}</div><div class="stat-label">Payées ({{ totalPaid() }} DT)</div></div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg,#f59e0b,#ef4444)"><mat-icon>pending</mat-icon></div>
+    <div><div class="stat-value">{{ countUnpaid() }}</div><div class="stat-label">Non payées ({{ totalUnpaid() }} DT)</div></div>
+  </div>
+</div>
+
+@if (showForm() && isManager()) {
+  <div class="card form-box">
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="row">
+        <div class="field">
+          <label>Membre *</label>
+          <select formControlName="memberId" (change)="onMemberChange()">
+            <option value="" disabled>Choisir un membre</option>
+            @for (m of members(); track m.id) {
+              <option [value]="m.id">{{ m.firstName }} {{ m.lastName }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Club *</label>
+          <select formControlName="clubId">
+            <option value="" disabled>Choisir un club</option>
+            @for (c of availableClubs(); track c.id) {
+              <option [value]="c.id">{{ c.name }}</option>
+            }
+          </select>
+          @if (form.controls.memberId.value && availableClubs().length === 0) {
+            <small class="hint">Ce membre n'a aucun club. Modifie-le dans Membres.</small>
+          }
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Montant (DT) *</label>
+          <input type="number" formControlName="amount" min="1" />
+        </div>
+        <div class="field">
+          <label>Année universitaire *</label>
+          <input type="text" formControlName="year" />
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" formControlName="paid" /> Déjà payée
+      </label>
+      <button type="submit" class="btn-primary"><mat-icon>save</mat-icon> Enregistrer</button>
+    </form>
+  </div>
+}
+
+<div class="card">
+  <div class="toolbar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un membre..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+    <div class="chips">
+      <button [class.active]="filter() === 'all'" (click)="filter.set('all')">Toutes</button>
+      <button [class.active]="filter() === 'paid'" (click)="filter.set('paid')">Payées</button>
+      <button [class.active]="filter() === 'unpaid'" (click)="filter.set('unpaid')">Non payées</button>
+    </div>
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="empty"><mat-icon>payments</mat-icon><p>Aucune cotisation.</p></div>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Membre</th><th>Club</th><th>Année</th><th>Montant</th><th>Statut</th>
+          @if (isManager()) { <th class="right">Actions</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filtered(); track f.id) {
+          <tr>
+            <td><strong>{{ memberName(f.memberId) }}</strong></td>
+            <td>{{ clubName(f.clubId) }}</td>
+            <td>{{ f.year }}</td>
+            <td>{{ f.amount }} DT</td>
+            <td>
+              <span class="badge" [class.success]="f.paid" [class.danger]="!f.paid">
+                {{ f.paid ? 'Payée' : 'Non payée' }}
+              </span>
+              @if (f.paid && f.paidDate) {
+                <div class="desc">le {{ f.paidDate }}</div>
+              }
+            </td>
+            @if (isManager()) {
+              <td class="right">
+                <button class="icon-action ok" (click)="togglePaid(f)"
+                  [title]="f.paid ? 'Marquer non payée' : 'Marquer payée'">
+                  <mat-icon>{{ f.paid ? 'undo' : 'check_circle' }}</mat-icon>
+                </button>
+                <button class="icon-action danger" (click)="remove(f.id)" title="Supprimer">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

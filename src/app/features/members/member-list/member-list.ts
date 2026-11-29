@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MemberService } from '../../../core/services/member';
 import { ClubService } from '../../../core/services/club';
 import { RandomUserService } from '../../../core/services/random-user';
+import { Member } from '../../../core/models/member';
 
 @Component({
   selector: 'app-member-list',
@@ -35,14 +36,26 @@ export class MemberList {
     const q = this.search().toLowerCase().trim();
     const club = this.clubFilter();
     return this.members().filter((m) => {
-      const matchText = `${m.firstName} ${m.lastName} ${m.email}`.toLowerCase().includes(q);
-      const matchClub = !club || m.clubId === club;
-      return matchText && matchClub;
+      const text = `${m.firstName} ${m.lastName} ${m.email}`.toLowerCase().includes(q);
+      const inClub = !club || (m.clubIds ?? []).includes(club);
+      return text && inClub;
     });
   });
 
-  clubName(id: string): string {
+  clubName(id: string | undefined): string {
     return this.clubs().find((c) => c.id === id)?.name ?? '—';
+  }
+
+  clubNames(m: Member): string {
+    const names = (m.clubIds ?? [])
+      .map((id) => this.clubs().find((c) => c.id === id)?.name)
+      .filter(Boolean);
+    return names.length ? names.join(', ') : '—';
+  }
+
+  roleLabel(m: Member): string {
+    if (m.role === 'member') return 'Membre';
+    return `${this.roles[m.role]} (${this.clubName(m.roleClubId)})`;
   }
 
   async generate() {
