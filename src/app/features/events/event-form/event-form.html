@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div>
+    <h1>{{ eventId() ? "Modifier l'événement" : 'Nouvel événement' }}</h1>
+    <p>Renseigne les informations de l'événement</p>
+  </div>
+  <a routerLink="/events" class="back"><mat-icon>arrow_back</mat-icon> Retour</a>
+</div>
+
+<div class="card form-card">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="field">
+      <label>Titre *</label>
+      <input type="text" formControlName="title" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <small class="hint">Obligatoire</small>
+      }
+    </div>
+
+    <div class="field">
+      <label>Description *</label>
+      <textarea formControlName="description" rows="3"></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Club *</label>
+        <select formControlName="clubId">
+          <option value="" disabled>Choisir un club</option>
+          @for (c of clubs(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label>Date et heure *</label>
+        <input type="datetime-local" formControlName="date" />
+      </div>
+    </div>
+
+    <div class="field address">
+      <label>Adresse * (autocomplétion Geoapify)</label>
+      <input
+        type="text"
+        formControlName="address"
+        (input)="onAddressInput()"
+        placeholder="Tape une adresse..."
+        autocomplete="off"
+      />
+      @if (suggestions().length > 0) {
+        <ul class="suggestions">
+          @for (s of suggestions(); track s.label) {
+            <li (click)="pick(s)"><mat-icon>place</mat-icon> {{ s.label }}</li>
+          }
+        </ul>
+      }
+      @if (lat() != null) {
+        <small class="ok">Position enregistrée ✓</small>
+      } @else {
+        <small class="note">Choisis une suggestion pour afficher la carte.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label>Capacité (0 = illimitée)</label>
+      <input type="number" formControlName="capacity" min="0" />
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="busy()">
+        <mat-icon>save</mat-icon>
+        {{ busy() ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <a routerLink="/events" class="btn-ghost">Annuler</a>
+    </div>
+  </form>
+</div>

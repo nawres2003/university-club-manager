@@ -1,1 +1,67 @@
-<p>event-list works!</p>
+<div class="page-header">
+  <div>
+    <h1>Événements</h1>
+    <p>{{ events().length }} événement(s)</p>
+  </div>
+  @if (isManager()) {
+    <a class="btn-primary" routerLink="/events/new">
+      <mat-icon>add</mat-icon> Nouvel événement
+    </a>
+  }
+</div>
+
+<div class="search-box">
+  <mat-icon>search</mat-icon>
+  <input
+    type="text"
+    placeholder="Rechercher un événement..."
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</div>
+
+@if (filtered().length === 0) {
+  <div class="card empty">
+    <mat-icon>event</mat-icon>
+    <p>Aucun événement.</p>
+  </div>
+} @else {
+  <div class="grid">
+    @for (e of filtered(); track e.id) {
+      <article class="card event">
+        @if (mapUrl(e)) {
+          <img class="map" [src]="mapUrl(e)" alt="Carte" />
+        }
+        <div class="body">
+          <span class="badge info">{{ clubName(e.clubId) }}</span>
+          <h3>{{ e.title }}</h3>
+          <p class="desc">{{ e.description }}</p>
+          <div class="meta"><mat-icon>schedule</mat-icon> {{ e.date.replace('T', ' ') }}</div>
+          <div class="meta"><mat-icon>place</mat-icon> {{ e.address }}</div>
+          <div class="meta">
+            <mat-icon>group</mat-icon>
+            {{ count(e.id) }} inscrit(s){{ e.capacity ? ' / ' + e.capacity : '' }}
+          </div>
+
+          <div class="footer">
+            <button
+              class="btn-primary"
+              [class.registered]="myRegistration(e.id)"
+              (click)="toggleRegistration(e)"
+            >
+              {{ myRegistration(e.id) ? 'Se désinscrire' : "S'inscrire" }}
+            </button>
+            @if (isManager()) {
+              <a class="icon-action" [routerLink]="['/events', e.id, 'edit']" title="Modifier">
+                <mat-icon>edit</mat-icon>
+              </a>
+              <button class="icon-action danger" (click)="remove(e.id)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+}

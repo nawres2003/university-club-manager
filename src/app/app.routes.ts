@@ -69,6 +69,17 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/members/member-form/member-form').then(m => m.MemberForm),
       },
+      {
+        path: 'events/new',
+         loadComponent: () =>
+           import('./features/events/event-form/event-form').then(m => m.EventForm),
+        },
+        {
+          path: 'events/:id/edit',
+          loadComponent: () =>
+            import('./features/events/event-form/event-form').then(m => m.EventForm),
+        },
+
     ],
   },
   { path: '**', redirectTo: 'dashboard' },
