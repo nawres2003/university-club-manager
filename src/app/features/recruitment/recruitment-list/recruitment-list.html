@@ -1,1 +1,175 @@
-<p>recruitment-list works!</p>
+<div class="page-header">
+  <div>
+    <h1>Recrutement</h1>
+    <p>{{ campaigns().length }} campagne(s) · {{ applications().length }} candidature(s)</p>
+  </div>
+  @if (isManager() && tab() === 'campaigns') {
+    <button class="btn-primary" (click)="showCampaignForm.set(!showCampaignForm())">
+      <mat-icon>{{ showCampaignForm() ? 'close' : 'add' }}</mat-icon>
+      {{ showCampaignForm() ? 'Fermer' : 'Nouvelle campagne' }}
+    </button>
+  }
+</div>
+
+<div class="tabs">
+  <button [class.active]="tab() === 'campaigns'" (click)="tab.set('campaigns')">Campagnes</button>
+  @if (isManager()) {
+    <button [class.active]="tab() === 'applications'" (click)="tab.set('applications')">
+      Candidatures et entretiens
+    </button>
+  }
+</div>
+
+<!-- ================= CAMPAGNES ================= -->
+@if (tab() === 'campaigns') {
+  @if (showCampaignForm()) {
+    <div class="card form-box">
+      <form [formGroup]="campaignForm" (ngSubmit)="saveCampaign()">
+        <div class="row">
+          <div class="field">
+            <label>Titre *</label>
+            <input type="text" formControlName="title" placeholder="Ex : Recrutement rentrée 2026" />
+          </div>
+          <div class="field">
+            <label>Club *</label>
+            <select formControlName="clubId">
+              <option value="" disabled>Choisir un club</option>
+              @for (c of clubs(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label>Date limite *</label>
+            <input type="date" formControlName="deadline" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Description *</label>
+          <textarea formControlName="description" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn-primary"><mat-icon>save</mat-icon> Publier</button>
+      </form>
+    </div>
+  }
+
+  @if (campaigns().length === 0) {
+    <div class="card empty"><mat-icon>work</mat-icon><p>Aucune campagne.</p></div>
+  } @else {
+    <div class="grid">
+      @for (c of campaigns(); track c.id) {
+        <article class="card">
+          <div class="top">
+            <span class="badge info">{{ clubName(c.clubId) }}</span>
+            <span class="badge" [class.success]="c.open" [class.danger]="!c.open">
+              {{ c.open ? 'Ouverte' : 'Fermée' }}
+            </span>
+          </div>
+          <h3>{{ c.title }}</h3>
+          <p class="desc">{{ c.description }}</p>
+          <div class="meta"><mat-icon>event</mat-icon> Date limite : {{ c.deadline }}</div>
+          <div class="meta"><mat-icon>group</mat-icon> {{ applicantsCount(c.id) }} candidature(s)</div>
+
+          <div class="footer">
+            @if (c.open) {
+              <button class="btn-primary" (click)="startApply(c)">Postuler</button>
+            }
+            @if (isManager()) {
+              <button class="icon-action" (click)="toggleOpen(c)" [title]="c.open ? 'Fermer' : 'Rouvrir'">
+                <mat-icon>{{ c.open ? 'lock' : 'lock_open' }}</mat-icon>
+              </button>
+              <button class="icon-action danger" (click)="removeCampaign(c.id)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+}
+
+<!-- ================= CANDIDATURES ================= -->
+@if (tab() === 'applications' && isManager()) {
+  <div class="card">
+    <div class="toolbar">
+      <select [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)">
+        <option value="">Tous les statuts</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ statusLabels[s] }}</option>
+        }
+      </select>
+    </div>
+
+    @if (filteredApplications().length === 0) {
+      <div class="empty"><mat-icon>assignment</mat-icon><p>Aucune candidature.</p></div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Candidat</th><th>Campagne</th><th>Statut</th><th>Entretien</th><th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of filteredApplications(); track a.id) {
+            <tr>
+              <td>
+                <strong>{{ a.candidateName }}</strong>
+                <div class="desc">{{ a.candidateEmail }}</div>
+                <div class="desc">{{ a.motivation }}</div>
+              </td>
+              <td>{{ campaignTitle(a.campaignId) }}</td>
+              <td><span class="badge" [class]="'badge ' + statusClass[a.status]">{{ statusLabels[a.status] }}</span></td>
+              <td>
+                <input
+                  type="datetime-local"
+                  class="date-input"
+                  [value]="a.interviewDate ?? ''"
+                  (change)="setInterview(a, $any($event.target).value)"
+                />
+              </td>
+              <td class="right">
+                <button class="icon-action ok" (click)="setStatus(a, 'accepted')" title="Accepter">
+                  <mat-icon>check_circle</mat-icon>
+                </button>
+                <button class="icon-action danger" (click)="setStatus(a, 'rejected')" title="Refuser">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+                <button class="icon-action danger" (click)="removeApplication(a.id)" title="Supprimer">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+<!-- ================= FORMULAIRE DE CANDIDATURE ================= -->
+@if (applyingTo(); as camp) {
+  <div class="overlay" (click)="applyingTo.set(null)">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <h3>Postuler : {{ camp.title }}</h3>
+      <form [formGroup]="applyForm" (ngSubmit)="submitApplication()">
+        <div class="field">
+          <label>Nom complet *</label>
+          <input type="text" formControlName="candidateName" />
+        </div>
+        <div class="field">
+          <label>E-mail *</label>
+          <input type="email" formControlName="candidateEmail" />
+        </div>
+        <div class="field">
+          <label>Lettre de motivation *</label>
+          <textarea formControlName="motivation" rows="4"></textarea>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Envoyer</button>
+          <button type="button" class="btn-ghost" (click)="applyingTo.set(null)">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
